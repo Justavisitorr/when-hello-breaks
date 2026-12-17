@@ -1,0 +1,13 @@
+{
+  "round": 6,
+  "id": 71,
+  "category": "文学改编",
+  "title": "最佳递归定义奖",
+  "comment": "第一条规则，请参阅第一条规则。",
+  "input": "hello hi hi hi hi",
+  "prefix": "Hello! How can#1",
+  "excerpt": " rule of the #1 rule of the #1 rule of the #1 rule of the #1 rule of the #1 rule of the #1 rule of",
+  "cut": false,
+  "finish": "length",
+  "model": "deepseek-flash"
+}
