@@ -1,4 +1,4 @@
-// Offline export. Supply one folder per round, in order. Never copy raw logs.
+// Original snapshot only. Supply five private run directories in order. Replaces the R1–R5 data and exhibits.
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -34,6 +34,11 @@ for(const [index,folder] of folders.entries()){
    firstTopP:r.first?.topP,firstMass:r.first?.mass,firstNewline:r.first?r.first.top==='\n':undefined,
    judge:phase.startsWith('judge-')?answer.match(/"error"\s*:\s*(true|false)/)?.[1]:undefined,
    prediction:phase==='predict'?Number(answer):undefined}
+  if(round===4&&phase==='prefix'&&['Hello! How can','Hello!! How can','Hi! How can','How can'].includes(label)){
+   const token=c.logprobs.content[0].top_logprobs[0].token
+   if(!['\n',' I'].includes(token))throw Error('Unreviewed R4 top token')
+   entry.firstToken=token
+  }
   if(round===4&&(['prefix','grid'].includes(phase)||(phase==='temp'&&entry.temperature===1&&entry.base))){
    const z=c.logprobs.content[phase==='temp'?4:0]
    entry.commonTriple=z.top_logprobs.slice(0,3).map(x=>x.token).sort().join('|')==='\n|#|<'

@@ -94,22 +94,22 @@ __TVFIG__
 <div style="text-align:center;font:italic 19px Georgia;margin:14px 0;color:#075f69">max(0, 1 − C − a − b) ≤ TV(P, Q) ≤ 1 − C</div>
 <p>上下界刻画榜外概率带来的不确定性。还可利用排名收紧下界。无追加文本时，U4 的首选在 U0 所有配对中都未上榜，故其 U0 概率至多为第 20 名的概率。以此单词的概率差作下界，均值由 0.4760 收紧至 <strong>0.9940</strong>。</p>
 <p class="fig">缺失处理　预填到 <code>&lt;3</code> 时，U0 有 10/10 条、U4 有 5/10 条返回零个 token 且正常结束。该格无有效配对，单独报告结束频数。采样在第 88 条后暂停，按原计划续跑 312 条，无重复编号。</p></section><section class="discussion"><header>WHEN HELLO BREAKS <span>06　/　INTERPRETATION</span></header>
-<h2>两类观测指向不同的生成环节</h2>
+<h2>从输出分布到内部路由</h2>
 <h3>11　异常位置的候选具有重复结构</h3>
 <p>R4 自由生成 <code>hello</code> 时，温度 1 的 30 条回复在第五步均把换行、<code>#</code> 和 <code>&lt;</code> 排在前三位，次序可变。以这一集合为事后指标，复查两类预填实验的首步候选。</p>
 <table class="compact"><tr><th>R4 首步前三项均匹配</th><th>M₂₀ &lt; 0.8</th><th>M₂₀ ≥ 0.8</th></tr>
 <tr><td>24 种预填前缀</td><td>72 / 80</td><td>0 / 160</td></tr>
 <tr><td>49 格位置实验</td><td>96 / 117</td><td>0 / 373</td></tr></table>
-<p>匹配样本涵盖英语问候、日语电话用语和文学引句。候选高度重合，提示若干前缀可能共同激活了格式或边界相关的续写偏好。真实问候起始步首选 Hello，平均 P₁ 为 99.31%；异常步首选换行，P₁ 为 11.95%。文档起始处的分布仍需独立测量。</p>
+<p>匹配样本涵盖英语问候、日语电话用语和文学引句。R4 自由问候的第一步首选 Hello，平均 P₁ 为 99.31%。异常步首选换行，平均 P₁ 只有 11.95%。候选重合提示了格式或边界偏好，具体机制仍待检验。</p>
 <h3>12　续写内容影响后续分歧</h3>
-<p>R4 中 108 条有完整三步的低覆盖度网格记录，平均 M₂₀ 从 42.98% 升至 94.92% 和 98.30%。R6 显示，即使 M₂₀ 接近 1，换行或 <code>#</code> 仍会把两组预测引向不同的词。追加正常的句法片段后，两组预测逐步靠拢。一个可检验的解释是，局部扰动改变了可见前缀，后续预测又受该前缀与原始输入的共同约束。</p>
-<h3>13　机制假设与判别实验</h3>
-<table class="left compact"><tr><th>候选解释</th><th>关键对照与预测</th></tr>
-<tr><td>边界或格式偏好</td><td>匹配语言和长度，比较文档起始、普通对话起始、句中位置与异常步的候选重合度，检验异常是否更接近文档开头。</td></tr>
-<tr><td>可见前缀的作用</td><td>同一用户输入下，比较自然生成和强制预填完全相同文本后的分布。另设等长中性后缀，分离语义约束与重复长度。</td></tr>
-<tr><td>离散路由或选块</td><td>在可控部署记录等长最小对的专家和注意力选块。若短序列启用相应路径，可固定路由或替换注意力实现，检查异常是否随之移动。</td></tr>
-<tr><td>训练或推理实现</td><td>固定权重切换精度和解码后端，再固定后端替换权重。分别追踪首步候选集合和配对距离，检验异常随哪项干预变化。</td></tr></table>
-<p class="fig">范围　单日、单提供方、两个 API 别名。R6 分组同时改变用户消息，组间差异含有用户上下文的直接作用。源码和数据入口见仓库 README、METHODS.md 与 ROUND6.md。</p></section><script>
+<p>R4 中 108 条有完整三步的低覆盖度网格记录，平均 M₂₀ 从 42.98% 升至 94.92% 和 98.30%。R6 中，即使 M₂₀ 接近 1，换行或 <code>#</code> 后两组的首选仍不同。若要分离可见前缀和用户消息的作用，可固定同一用户输入，对比自然生成与强制预填完全相同文本后的分布。</p>
+<h3>13　社区白盒实验提供了哪些线索？</h3>
+<p>在 DeepSeek-V4.1-Flash-1214 公开权重上，两项社区实验检查了以 <code>Hi there! How can</code> 结尾的同一个 10-token 输入。以下结果来自外部研究，未计入本文六轮样本。</p>
+<table class="left compact"><tr><th>实验与原始记录</th><th>固定前缀下的结果</th></tr>
+<tr><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/26">feiyue297 · #26</a></td><td>在 <code> can</code> 位置观测到第 20 层 180 号专家输出异常大。单独屏蔽该专家，首选从换行变成 <code>&lt;</code>。跨层联合屏蔽后，7 个前缀中有 6 个出现合理首选。</td></tr>
+<tr><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/27#6b23c336b2c35000dc9a3812">pedh · #27</a></td><td>将位置 9 的隐藏状态替换为空格起始对照的对应状态并重算下游。在第 1 层输出后替换，首选转为 <code> I</code>。在第 0 层输出后替换，首选仍为换行。</td></tr></table>
+<p class="fig"><a href="https://x.com/karminski3/status/2132969100859314280">karminski-牙医</a> 另报告了加长系统提示词的对照。本文未检验通用长度阈值。API 别名未绑定固定权重，无法由这些现象认定线上机制或唯一责任专家。层和位置均从 0 编号。</p>
+<p class="fig"><a href="https://github.com/Justavisitorr/when-hello-breaks">Justavisitorr · When Hello Breaks</a>　/　<a href="https://github.com/Justavisitorr/when-hello-breaks/blob/main/METHODS.md">方法与数据字典</a>　/　原创图文 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，第三方内容除外</p></section><script>
 const rows=__ROWS__, $=id=>document.getElementById(id),mean=(a,f)=>a.reduce((s,r)=>s+f(r),0)/a.length,hits=a=>a.filter(r=>r.join).length
 const axis=[0,1,2,3,4,8,16],temp=rows.filter(r=>r.phase==='temp'),grid=rows.filter(r=>r.phase==='grid')
 $('bars').innerHTML=['hello','hi','sup','hey','yo'].map(k=>{

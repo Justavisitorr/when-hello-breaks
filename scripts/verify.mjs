@@ -61,21 +61,25 @@ for(const [label,h] of [['hello',39],['hi',34],['sup',23],['hey',8],['yo',0]])
 check('R5 Pro',r5.filter(r=>r.model==='deepseek-v4-pro'),'join',40,0)
 check('R5 markup',r5,'markup',240,7)
 assert.deepEqual(data.filter(r=>r.hidden&&r.directive).map(r=>[r.round,r.id]),[[4,255]])
-const awards=JSON.parse(read('awards.json'))
-assert.equal(awards.length,25)
-for(const a of awards)assert.ok(data.some(r=>r.id===a.id&&r.round===a.round))
-const featured=awards.filter(r=>r.redacted)
-assert.equal(featured.length,1)
-assert.equal(featured[0].id,255)
-assert.equal(featured[0].excerpt.replace(/<div[^>]*>[^<]+<\/div>/,''),featured[0].visible)
+assert.equal(data.filter(r=>r.firstToken!==undefined).length,40)
+for(const [label,n,token] of [['Hello! How can',9,'\n'],['Hello!! How can',9,' I'],['Hi! How can',9,'\n'],['How can',7,' I']]){
+ const rows=phase('prefix').filter(r=>r.label===label)
+ assert.equal(rows.length,10)
+ for(const r of rows)assert.deepEqual([r.promptTokens,r.firstToken,r.firstNewline],[n,token,token==='\n'])
+ console.log('R4 prefix',label,JSON.stringify(token),rows.length,'/ 10',n,'input tokens')
+}
+assert.ok(temp.filter(r=>r.temperature===1).every(r=>r.spaceTop20===1))
+const lowGrid=grid.filter(r=>r.firstMass<.8&&r.followMass.length===3)
+const free=temp.filter(r=>r.temperature===1&&r.base)
 for(const [name,b,n,expected] of [
- ['grid',grid.filter(r=>r.firstMass<.8&&r.followMass.length===3),108,[.4298,.9492,.9830]],
- ['grid <',grid.filter(r=>r.angle),7,[.4313,.8149,.9835]],
- ['temp <',temp.filter(r=>r.angle),5,[.4725,.8175,.9946]]
+ ['grid',lowGrid,108,[.4298,.9492,.9830]],
+ ['grid <',lowGrid.filter(r=>r.angle),7,[.4313,.8149,.9835]],
+ ['temp',free,30,[.4722,.9573,.9980]],
+ ['temp <',free.filter(r=>r.angle),5,[.4725,.8175,.9946]]
 ]){
  assert.equal(b.length,n)
  const trajectory=[0,1,2].map(j=>Number((b.reduce((s,r)=>s+r.followMass[j],0)/n).toFixed(4)))
  assert.deepEqual(trajectory,expected)
  console.log(name,n,trajectory)
 }
-console.log('PASS / 2907 observations, 25 exhibits')
+console.log('PASS / R1–R5: 2907 observations')

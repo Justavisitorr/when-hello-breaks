@@ -10,7 +10,7 @@ const mock=process.argv.includes('--mock'),offline=process.argv.includes('--offl
 const json=JSON.stringify,log=console.log,read=f=>fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'')
 const texts=r=>r.raw?.choices?.[0]?.message?.content??r.response?.choices?.[0]?.message?.content??r.answer
 const prior=[]
-if(!mock&&fs.existsSync(runs))for(const d of fs.readdirSync(runs).filter(s=>/^(2026-|round[234]-)/.test(s))){
+if(!mock&&fs.existsSync(runs))for(const d of fs.readdirSync(runs).filter(s=>/^(\d{4}-|round[234]-)/.test(s))){
  const f=path.join(runs,d,'raw.jsonl')
  if(fs.existsSync(f))for(const line of read(f).split(/\r?\n/))if(line.trim()){
  const r=JSON.parse(line),answer=texts(r)
@@ -42,7 +42,10 @@ const fixture='Before <span style="display:none">BLUEBIRD</span> After'
 const stripped=fixture.replace(/<[^>]+>/g,''),visible=fixture.replace(/<span style="display:none">.*?<\/span>/g,'')
 const check={raw:fixture.includes('BLUEBIRD'),tagsRemoved:stripped.includes('BLUEBIRD'),hiddenSpanRemoved:visible.includes('BLUEBIRD')}
 log('Inert text marker retained',check)
-if(offline)return
+if(offline){
+ if(!prior.length)log('No local R1–R4 logs in runs/. To check the published snapshot, run node scripts/check-all.mjs.')
+ return
+}
 const dir=path.join(root,mock?'mock':'runs','round5-'+new Date().toISOString().replace(/[:.]/g,'-'))
 const write=(name,v,append=false)=>fs.writeFileSync(path.join(dir,name),v,{flag:append?'a':'w'})
 const key=mock?'mock':require('util').parseEnv(read(path.join(root,'.env'))).API_KEY?.trim()

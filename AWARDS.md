@@ -2,7 +2,7 @@
 
 > 这里收录了六轮实验里让我们笑出声的 26 段回答。我们只调侃句子，对开发者和用户没有恶意。展品经过挑选，发生频率请查阅分组统计。所有标记均按文本展示。
 
-[六轮报告 · PDF](docs/report.pdf)　·　[实验数据](data/)　·　[回到项目首页](README.md)
+[互动展馆](https://justavisitorr.github.io/when-hello-breaks/)　·　[六轮报告 · PDF](docs/report.pdf)　·　[实验数据](data/)　·　[回到项目首页](README.md)
 
 展品按类别排列。预填内容由实验者提供，下方代码块只展示模型续写。
 
